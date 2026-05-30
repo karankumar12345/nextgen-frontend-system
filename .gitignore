@@ -1,24 +1,46 @@
-# Logs
+# dependencies
+node_modules/
+# logs
 logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# runtime files
+pids
+*.pid
+*.seed
+*.pid.lock
+# dotenv environment variables
+.env
+.env.*
+!.env.example
+# build / dist
+dist/
+build/
+# coverage
+coverage/
+# cache
+.cache/
+.parcel-cache/
+# next.js
+.next/
+# vite
+.vite/
+# OS files
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
+# IDE files
+.vscode/
+.idea/
+# temp files
+*.tmp
+*.temp
+# uploads (if you store files)
+uploads/
+# database
+*.sqlite
+*.db
+# lock files (optional - team decision)
+# package-lock.json
+# yarn.lock
