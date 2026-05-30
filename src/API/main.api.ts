@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { userLogin, userLogout } from "../redux/services/auth/authSlice";
-
 const baseQuery = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_BASE_URL,
   credentials: "include",
@@ -12,10 +11,8 @@ const baseQuery = fetchBaseQuery({
     return headers;
   },
 });
-
 const baseQueryWithRefresh = async (args: any, api: any, extraOptions: any) => {
   let result = await baseQuery(args, api, extraOptions);
-
   // 🔥 AUTO REFRESH TRIGGER
   if (result.error?.status === 401) {
     const refreshResult = await baseQuery(
