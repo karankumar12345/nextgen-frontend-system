@@ -29,29 +29,29 @@ export const authApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
 
     // REGISTER
-registerUser: builder.mutation<
-  { message: string; data: { email: string; token: string } },
-  FormData
->({
-  query: (data) => ({
-    url: "/auth/register",
-    method: "POST",
-    body: data,
-  }),
-}),
-activateUser: builder.mutation<
-  { success: boolean; message: string },
-  { activation_token: string; activation_code: string }
->({
-  query: ({ activation_token, activation_code }) => ({
-    url: "/auth/activate-user",
-    method: "POST",
-    body: {
-      activation_token,
-      activation_code,
-    },
-  }),
-}),
+    registerUser: builder.mutation<
+      { message: string; data: { email: string; token: string } },
+      FormData
+    >({
+      query: (data) => ({
+        url: "/auth/register",
+        method: "POST",
+        body: data,
+      }),
+    }),
+    activateUser: builder.mutation<
+      { success: boolean; message: string },
+      { activation_token: string; activation_code: string }
+    >({
+      query: ({ activation_token, activation_code }) => ({
+        url: "/auth/activate-user",
+        method: "POST",
+        body: {
+          activation_token,
+          activation_code,
+        },
+      }),
+    }),
     // LOGIN
     loginUser: builder.mutation<LoginResponse, LoginData>({
       query: (data) => ({
@@ -79,6 +79,27 @@ activateUser: builder.mutation<
       query: () => ({
         url: "/auth/logout",
         method: "POST",
+        credentials: "include",
+      }),
+      async onQueryStarted(_, { dispatch }) {
+        dispatch(userLogout());
+      },
+    }),
+    logoutFromAllDevices: builder.mutation({
+      query: () => ({
+        url: "/auth/logout-all",
+        method: "POST",
+        credentials: "include",
+      }),
+      async onQueryStarted(_, { dispatch }) {
+        dispatch(userLogout());
+      },
+    }),
+    logoutFromSelectedDevices: builder.mutation({
+      query: (data) => ({
+        url: "/auth/logout-selected",
+        method: "POST",
+        body: data,
         credentials: "include",
       }),
       async onQueryStarted(_, { dispatch }) {
@@ -124,6 +145,14 @@ activateUser: builder.mutation<
         method: "GET",
         credentials: "include",
       }),
+      providesTags: ["User"],
+    }),
+    getSessions: builder.query({
+      query: () => ({
+        url: "/auth/sessions",
+        method: "GET",
+        credentials: "include",
+      }),
     }),
 
     // UPDATE USER ROLE (❗ depends backend - not shown but assuming)
@@ -141,6 +170,7 @@ activateUser: builder.mutation<
         url: `/auth/users/${id}`,
         method: "DELETE",
       }),
+      invalidatesTags: ["User"],
     }),
   }),
 });
@@ -153,7 +183,10 @@ export const {
   useGetProfileQuery,
   useUpdateProfileMutation,
   useChangePasswordMutation,
+  useLogoutFromAllDevicesMutation,
+  useLogoutFromSelectedDevicesMutation,
   useGetAllUsersQuery,
   useUpdateUserRoleMutation,
+  useGetSessionsQuery,
   useDeleteUserMutation,
 } = authApi;

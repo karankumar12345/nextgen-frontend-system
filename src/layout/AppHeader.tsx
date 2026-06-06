@@ -1,15 +1,18 @@
 import React, { useState } from "react";
-import { useSidebar } from "@/context/SidebarContext";
+import { useSidebar } from "../context/SidebarContext";
 import { Menu, Moon, Sun } from "lucide-react";
+import { useSelector } from "react-redux";
 
 const AppHeader = () => {
   const { toggleSidebar, toggleMobileSidebar } = useSidebar();
   const [darkMode, setDarkMode] = useState(false);
+ const user =useSelector((state: any) => state.auth.user);
 
   const handleToggle = () => {
     if (window.innerWidth >= 768) {
       toggleSidebar();
     } else {
+      console.log("Toggling mobile sidebar");
       toggleMobileSidebar();
     }
   };
@@ -21,8 +24,8 @@ const AppHeader = () => {
   };
 
   return (
-    <header className="w-full border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 rounded-lg shadow-sm z-[500]">
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4">
+    <header className="sticky top-0 w-full border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 z-[500]">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-3 px-3 sm:px-4 py-2 sm:py-3">
         {/* Left: Menu Button */}
         <button
           onClick={handleToggle}
@@ -48,10 +51,19 @@ const AppHeader = () => {
         </button>
          {/* User Name first Letter in Circle or Avatar */}
           <div className="h-10 w-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
-            K
+        {user?.profile_pic ? (
+          <img
+            src={user.profile_pic}
+            alt="User Avatar"
+            className="h-10 w-10 rounded-full object-cover"
+          />
+        ) : (
+          <div className="h-10 w-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-semibold">
+            {user?.full_name?.charAt(0).toUpperCase()}
           </div>
-          
-        </div>
+        )}
+      </div>  
+      </div>
       </div>
     </header>
   );

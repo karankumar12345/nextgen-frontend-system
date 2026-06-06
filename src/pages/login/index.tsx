@@ -111,7 +111,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               href="/signup"
               className="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
             >
-              Sign up here
+              Sign up 
             </a>
           </div>
         </div>
