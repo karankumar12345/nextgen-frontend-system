@@ -26,7 +26,7 @@ const InputField: React.FC<InputFieldProps> = ({
       onChange={onChange}
       placeholder={placeholder}
       required
-      className="w-full pl-12 pr-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="w-full pl-12 pr-4 py-3 dark:bg-slate-800 bg-slate-100 border  dark:border-slate-700 boarder-slate-200 rounded-xl text-black dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
     />
   </div>
 );

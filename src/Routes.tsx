@@ -5,17 +5,22 @@ import Verfication from "./pages/verification";
 import SignUp from "./pages/signup";
 import LoginPage from "./pages/login";
 import type { RootState } from "./store";
+import SettingPage from "./pages/settings";
+import Users from "./pages/users";
+import Dashboard from "./pages/dashboard";
 
 const authenticatedRoutes = (
   <>
+  
     <Route element={<AppLayout />}>
-      <Route path="/" element={<div>Home</div>} />
-      <Route path="/settings" element={<div>Settings</div>} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/settings" element={<SettingPage />} />
+      <Route path="/users" element={<Users />} />
     </Route>
-    <Route path="/login" element={<Navigate to="/" replace />} />
-    <Route path="/signup" element={<Navigate to="/" replace />} />
-    <Route path="/verification" element={<Navigate to="/" replace />} />
-    <Route path="/auth" element={<Navigate to="/" replace />} />
+    <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+    <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
+    <Route path="/verification" element={<Navigate to="/dashboard" replace />} />
+    <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
   </>
 );
 
