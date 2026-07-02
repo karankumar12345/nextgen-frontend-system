@@ -1,16 +1,17 @@
 import React, { useState } from "react";
 import InputField from "../InputField";
 import { CheckCircle2, Users, Video, ArrowRight } from "lucide-react";
-
+import { useNavigate } from "react-router-dom";
 
 const JoinRoomForm = () => {
 const [roomid, setRoomId] = useState("");
+const navigate = useNavigate();
 const [inviteLink, setInviteLink] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-
+       navigate(`/room/${roomid}`);
 
     console.log({ roomid, inviteLink, isPrivate });
     // API call yaha kar sakte ho
@@ -46,14 +47,15 @@ const [inviteLink, setInviteLink] = useState("");
                   <CheckCircle2 className="w-5 h-5" />
                   <span className="ml-2">Or</span>
                 </div>
-<InputField
+{/* <InputField
                 icon={<Users className="w-5 h-5 text-gray-400" />}
                 name="invite_link"
                 type="text"
                 placeholder="Invite Link"
                 value={inviteLink}
-                onChange={(e) => setInviteLink(e.target.value)}                
-              />
+                onChange={(e) => setInviteLink(e.target.value)}  
+                required={false}              
+              /> */}
             </div>
 
       

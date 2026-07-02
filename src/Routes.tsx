@@ -8,10 +8,11 @@ import type { RootState } from "./store";
 import SettingPage from "./pages/settings";
 import Users from "./pages/users";
 import Dashboard from "./pages/dashboard";
+import MeetingPage from "./pages/meeting";
 
 const authenticatedRoutes = (
   <>
-  
+    <Route path="/room/:id" element={<MeetingPage />} />
     <Route element={<AppLayout />}>
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/settings" element={<SettingPage />} />
