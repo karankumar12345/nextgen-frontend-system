@@ -1,18 +1,20 @@
-import React,{useState} from "react";
-import { useGetAllUsersQuery,useDeleteUserMutation } from "../../redux/services/auth/authApi";
+import React, { useState } from "react";
+import { useGetAllUsersQuery, useDeleteUserMutation } from "../../redux/services/auth/authApi";
 import DeleteModal from "../../components/deleteMode";
 import type { User } from "../../types/user";
+import Modal from "../../components/model";
+import EditUser from "./components/EditUser";
 
 const Users = () => {
 
-    const [viewuser, setViewUser] = React.useState<User | null>(null);
+    // const [ setViewUser] = React.useState<User | null>(null);
     const [edituser, setEditUser] = React.useState<User | null>(null);
     const [deleteuser, setDeleteUser] = useState<User | null>(null);
     const { data: users, isLoading, error } =
         useGetAllUsersQuery(undefined);
 
     const allUsers = users?.data || [];
-    const [deleteUser,{isLoading:isDeleting}] = useDeleteUserMutation();   
+    const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
 
     if (isLoading) {
         return (
@@ -33,18 +35,18 @@ const Users = () => {
             </div>
         );
     }
-    const handleViewUser = (user: User) => {
-        setViewUser(user);
-        // Open view user modal
-    }
+    // const handleViewUser = (user: User) => {
+    //     setViewUser(user);
+    //     // Open view user modal
+    // }
     const handleEditUser = (user: User) => {
         setEditUser(user);
         // Open edit user modal
     }
-    const handleDeleteUser = (user: User) => {
-        setDeleteUser(user);
-        // Open delete user modal
-    }
+    // const handleDeleteUser = (user: User) => {
+    //     setDeleteUser(user);
+    //     // Open delete user modal
+    // }
     const handleConfirmDeleteUser = () => {
         // Call API to delete user
 
@@ -67,7 +69,7 @@ const Users = () => {
                         key={user.id}
                         className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-5 shadow-lg hover:shadow-2xl transition-all duration-300"
                     >
-                   <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                        <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
 
                             {/* User Info */}
                             <div className="space-y-2">
@@ -92,19 +94,19 @@ const Users = () => {
                                         Edit
                                     </button>
 
-                                    <button
+                                    {/* <button
                                         className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg"
                                         onClick={() => handleDeleteUser(user)}
                                     >
                                         Delete
-                                    </button>
+                                    </button> */}
 
-                                    <button
+                                    {/* <button
                                         className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg"
                                         onClick={() => handleViewUser(user)}
                                     >
                                         View
-                                    </button>
+                                    </button> */}
                                 </div>
                             </div>
 
@@ -127,6 +129,16 @@ const Users = () => {
                 ))}
             </div>
 
+            <Modal
+                isOpen={!!edituser}
+                onClose={() => setEditUser(null)}
+                title="Edit User"
+                children={edituser && <EditUser editUserData={edituser} handleCloseModal={() => setEditUser(null)} />}
+
+
+
+
+            />
             {/* Delete Modal */}
             <DeleteModal
                 isOpen={!!deleteuser}

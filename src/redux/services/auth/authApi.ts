@@ -155,7 +155,6 @@ export const authApi = apiSlice.injectEndpoints({
       }),
     }),
 
-    // UPDATE USER ROLE (❗ depends backend - not shown but assuming)
     updateUserRole: builder.mutation({
       query: (data) => ({
         url: "/auth/users/role",
