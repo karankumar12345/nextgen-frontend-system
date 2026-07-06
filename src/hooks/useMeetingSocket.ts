@@ -10,22 +10,41 @@ import type {
 } from "../types/meeting";
 import { CURSOR_COLORS as COLORS } from "../types/meeting";
 
+type JoinRequest = {
+  id: number;
+  name: string;
+  username: string;
+  profile_pic?: string | null;
+};
+
 type UseMeetingSocketOptions = {
   roomId: string;
+  skip?: boolean;
+  isHost?: boolean;
+  canJoin?: boolean;
   onCodeChange?: (data: { code: string; language: string; userId: number }) => void;
   onMeetingEnd?: () => void;
   onWhiteboardDraw?: (action: WhiteboardAction) => void;
   onWhiteboardClear?: () => void;
   onWhiteboardState?: (actions: WhiteboardAction[]) => void;
+  onJoinApproved?: () => void;
+  onJoinDenied?: (message: string) => void;
 };
+
+export type JoinStatus = "idle" | "pending" | "joined" | "denied";
 
 export function useMeetingSocket({
   roomId,
+  skip = false,
+  isHost = false,
+  canJoin = true,
   onCodeChange,
   onMeetingEnd,
   onWhiteboardDraw,
   onWhiteboardClear,
   onWhiteboardState,
+  onJoinApproved,
+  onJoinDenied,
 }: UseMeetingSocketOptions) {
   const token = useSelector((state: RootState) => state.auth.token);
   const user = useSelector((state: RootState) => state.auth.user);
@@ -34,6 +53,8 @@ export function useMeetingSocket({
   const [typingUsers, setTypingUsers] = useState<Map<number, string>>(new Map());
   const [remoteCursors, setRemoteCursors] = useState<RemoteCursor[]>([]);
   const [isConnected, setIsConnected] = useState(false);
+  const [joinStatus, setJoinStatus] = useState<JoinStatus>("idle");
+  const [joinRequests, setJoinRequests] = useState<JoinRequest[]>([]);
 
   const onCodeChangeRef = useRef(onCodeChange);
   onCodeChangeRef.current = onCodeChange;
@@ -46,7 +67,30 @@ export function useMeetingSocket({
   const onWhiteboardStateRef = useRef(onWhiteboardState);
   onWhiteboardStateRef.current = onWhiteboardState;
 
+  const onJoinApprovedRef = useRef(onJoinApproved);
+  onJoinApprovedRef.current = onJoinApproved;
+  const onJoinDeniedRef = useRef(onJoinDenied);
+  onJoinDeniedRef.current = onJoinDenied;
+
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const approveJoin = useCallback(
+    (userId: number) => {
+      if (!token || !roomId) return;
+      getSocket(token).emit("approve_join", { roomId, userId });
+      setJoinRequests((prev) => prev.filter((r) => r.id !== userId));
+    },
+    [token, roomId]
+  );
+
+  const denyJoin = useCallback(
+    (userId: number) => {
+      if (!token || !roomId) return;
+      getSocket(token).emit("deny_join", { roomId, userId });
+      setJoinRequests((prev) => prev.filter((r) => r.id !== userId));
+    },
+    [token, roomId]
+  );
 
   const leaveRoom = useCallback(() => {
     if (!token || !roomId) return;
@@ -125,7 +169,7 @@ export function useMeetingSocket({
   );
 
   useEffect(() => {
-    if (!token || !roomId) return;
+    if (!token || !roomId || skip) return;
 
     const socket = getSocket(token);
 
@@ -138,6 +182,9 @@ export function useMeetingSocket({
 
     const handleParticipantsList = (data: { participants: Participant[] }) => {
       setParticipants(data.participants);
+      if (data.participants.some((participant) => participant.id === user?.id)) {
+        setJoinStatus("joined");
+      }
     };
 
     const handleReceiveMessage = (data: { message: ChatMessage }) => {
@@ -194,6 +241,28 @@ export function useMeetingSocket({
     };
 
     const handleMeetingEnd = () => onMeetingEndRef.current?.();
+
+    const handleJoinPending = () => {
+      setJoinStatus("pending");
+    };
+
+    const handleJoinApproved = () => {
+      setJoinStatus("joined");
+      onJoinApprovedRef.current?.();
+    };
+
+    const handleJoinDenied = (data: { message?: string }) => {
+      setJoinStatus("denied");
+      onJoinDeniedRef.current?.(data.message || "Access denied");
+    };
+
+    const handleJoinRequest = (data: { user: JoinRequest }) => {
+      setJoinRequests((prev) => {
+        if (prev.some((r) => r.id === data.user.id)) return prev;
+        return [...prev, data.user];
+      });
+    };
+
     const handleError = (data: { message: string }) =>
       console.error("Socket error:", data.message);
 
@@ -209,6 +278,10 @@ export function useMeetingSocket({
     socket.on("whiteboard_clear", handleWhiteboardClear);
     socket.on("whiteboard_state", handleWhiteboardState);
     socket.on("meeting_end", handleMeetingEnd);
+    socket.on("join_pending", handleJoinPending);
+    socket.on("join_approved", handleJoinApproved);
+    socket.on("join_denied", handleJoinDenied);
+    socket.on("join_request", handleJoinRequest);
     socket.on("error", handleError);
 
     if (socket.connected) handleConnect();
@@ -227,10 +300,14 @@ export function useMeetingSocket({
       socket.off("whiteboard_clear", handleWhiteboardClear);
       socket.off("whiteboard_state", handleWhiteboardState);
       socket.off("meeting_end", handleMeetingEnd);
+      socket.off("join_pending", handleJoinPending);
+      socket.off("join_approved", handleJoinApproved);
+      socket.off("join_denied", handleJoinDenied);
+      socket.off("join_request", handleJoinRequest);
       socket.off("error", handleError);
       disconnectSocket();
     };
-  }, [token, roomId, user?.id]);
+  }, [token, roomId, user?.id, canJoin, isHost, skip]);
 
   const setInitialMessages = useCallback((msgs: ChatMessage[]) => {
     setMessages(msgs);
@@ -248,6 +325,10 @@ export function useMeetingSocket({
     remoteCursors,
     isConnected,
     isHandRaised,
+    joinStatus,
+    joinRequests,
+    approveJoin,
+    denyJoin,
     leaveRoom,
     sendMessage,
     emitCodeChange,

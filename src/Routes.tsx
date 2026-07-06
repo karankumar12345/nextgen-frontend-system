@@ -14,6 +14,7 @@ const authenticatedRoutes = (
   <>
     <Route path="/room/:id" element={<MeetingPage />} />
     <Route element={<AppLayout />}>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/settings" element={<SettingPage />} />
       <Route path="/users" element={<Users />} />
@@ -22,6 +23,7 @@ const authenticatedRoutes = (
     <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
     <Route path="/verification" element={<Navigate to="/dashboard" replace />} />
     <Route path="/auth" element={<Navigate to="/dashboard" replace />} />
+    <Route path="*" element={<Navigate to="/dashboard" replace />} />
   </>
 );
 
@@ -44,10 +46,9 @@ const Routes = () => {
     <BrowserRouter>
       <ReactRoutes>
         {isAuthenticated ? authenticatedRoutes : nonAuthenticatedRoutes}
-        <Route
-          path="*"
-          element={<Navigate to={isAuthenticated ? "/" : "/login"} replace />}
-        />
+        {!isAuthenticated && (
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        )}
       </ReactRoutes>
     </BrowserRouter>
   );
