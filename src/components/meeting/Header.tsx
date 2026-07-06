@@ -20,7 +20,7 @@ export default function Header({
   onLeave,
   onEndMeeting,
 }: HeaderProps) {
-  const createdAt = new Date(room.created_at).toLocaleString();
+  const createdAt = new Date(room.createdAt || room.created_at).toLocaleString();
 
   return (
     <header className="flex items-center justify-between border-b border-gray-700 bg-gray-900 px-4 py-3">

@@ -32,6 +32,10 @@ export type RoomDetails = {
   room_type: string;
   created_by: number;
   created_at: string;
+  createdAt?: string;
+  is_private?: boolean;
+  is_host?: boolean;
+  can_join?: boolean;
   creator?: {
     id: number;
     name: string;

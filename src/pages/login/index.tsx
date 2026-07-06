@@ -44,7 +44,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     );
 
     toast.success("Login successful");
-    navigate("/");
+    navigate("/dashboard");
   } catch (error: any) {
     toast.error(
       error?.data?.message || "Login failed. Please try again."

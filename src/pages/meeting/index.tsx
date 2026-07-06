@@ -17,6 +17,7 @@ import { useMeetingSocket } from "../../hooks/useMeetingSocket";
 import { useWebRTC } from "../../hooks/useWebRTC";
 import { getSocket } from "../../socket/socket";
 import Header from "../../components/meeting/Header";
+import JoinRequestPanel from "../../components/meeting/JoinRequestPanel";
 import CodeEditor from "../../components/meeting/CodeEditor";
 import Whiteboard from "../../components/meeting/Whiteboard";
 import Participants from "../../components/meeting/Participants";
@@ -109,12 +110,32 @@ export default function MeetingPage() {
     setWhiteboardActions(actions);
   }, []);
 
+  const room = roomData?.data;
+  const isHost = room?.created_by === user?.id;
+
+  const handleJoinDenied = useCallback(
+    (message: string) => {
+      toast.error(message);
+      navigate("/dashboard");
+    },
+    [navigate]
+  );
+
+  const handleJoinApproved = useCallback(() => {
+    toast.success("Host approved your request. Welcome!");
+    refetchSession();
+  }, [refetchSession]);
+
   const {
     participants,
     messages,
     typingList,
     remoteCursors,
     isHandRaised,
+    joinStatus,
+    joinRequests,
+    approveJoin,
+    denyJoin,
     leaveRoom,
     sendMessage,
     emitCodeChange,
@@ -129,12 +150,20 @@ export default function MeetingPage() {
     setInitialMessages,
   } = useMeetingSocket({
     roomId: roomId || "",
+    skip: roomLoading || !room,
+    isHost,
+    canJoin: room?.can_join !== false,
     onCodeChange: handleRemoteCodeChange,
     onMeetingEnd: handleMeetingEnd,
     onWhiteboardDraw: handleRemoteWhiteboardDraw,
     onWhiteboardClear: handleRemoteWhiteboardClear,
     onWhiteboardState: handleWhiteboardState,
+    onJoinApproved: handleJoinApproved,
+    onJoinDenied: handleJoinDenied,
   });
+
+  const hasRoomAccess =
+    !!room && (isHost || !room.is_private || joinStatus === "joined");
 
   const handleSpeakingChange = useCallback(
     (isSpeaking: boolean) => {
@@ -151,9 +180,6 @@ export default function MeetingPage() {
     videoEnabled: !isCameraOff,
     onSpeakingChange: handleSpeakingChange,
   });
-
-  const room = roomData?.data;
-  const isHost = room?.created_by === user?.id;
 
   useEffect(() => {
     if (messagesData?.data) {
@@ -183,7 +209,7 @@ export default function MeetingPage() {
   }, [sessionData]);
 
   useEffect(() => {
-    if (!roomId || !room || isEnded) return;
+    if (!roomId || !room || isEnded || !hasRoomAccess) return;
 
     const initSession = async () => {
       try {
@@ -195,7 +221,7 @@ export default function MeetingPage() {
     };
 
     initSession();
-  }, [roomId, room, isEnded, startSession, refetchSession]);
+  }, [roomId, room, isEnded, hasRoomAccess, startSession, refetchSession]);
 
   const handleSave = useCallback(async () => {
     if (!roomId) return;
@@ -345,16 +371,59 @@ export default function MeetingPage() {
     );
   }
 
+  if (room.is_private && !isHost && joinStatus !== "joined") {
+    return (
+      <div className="flex h-screen flex-col bg-gray-950 text-white">
+        <header className="border-b border-gray-800 px-6 py-4">
+          <h1 className="text-lg font-semibold">{room.room_name}</h1>
+          <p className="text-sm text-gray-400">Private room · ID: {room.room_id}</p>
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
+          <div>
+            <p className="text-lg font-medium">Waiting for host approval</p>
+            <p className="mt-1 max-w-md text-sm text-gray-400">
+              This is a private room. The host must allow you to enter before you
+              can join the meeting.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              leaveRoom();
+              navigate("/dashboard");
+            }}
+            className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-300 hover:bg-gray-900"
+          >
+            Cancel and go back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const meetingRoom = {
+    ...room,
+    createdAt: room.created_at,
+  };
+
   return (
     <div className="flex h-screen flex-col bg-gray-950 text-white">
       <Header
-        room={room}
+        room={meetingRoom}
         startedAt={startedAt}
         isHost={isHost}
         isEnded={isEnded}
         onLeave={handleLeave}
         onEndMeeting={handleEndMeeting}
       />
+
+      {isHost && (
+        <JoinRequestPanel
+          requests={joinRequests}
+          onApprove={approveJoin}
+          onDeny={denyJoin}
+        />
+      )}
 
       <VideoGrid
         localStream={localStream}

@@ -10,7 +10,7 @@ export default function ChatMessageItem({ message }: ChatMessageItemProps) {
     message.sender_user?.username ||
     "Unknown";
 
-  const time = new Date(message.created_at).toLocaleTimeString([], {
+  const time = new Date(message.createdAt).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
